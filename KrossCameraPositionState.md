@@ -1,81 +1,71 @@
-# 🗺️ `KrossCameraPositionState` Component Documentation
+# 🎥 `KrossCameraPositionState`
 
-A cross-platform camera state controller for map views in Kotlin Multiplatform apps.
+Controls and observes the map camera. Create it with `rememberKrossCameraPositionState`.
 
----
-
-## 🔹 Overview
-
-| Element                          | Type         | Description                                                             |
-|----------------------------------|--------------|-------------------------------------------------------------------------|
-| `KrossCameraPositionState`       | Expect Class | Maintains camera position and provides animation controls.              |
-| `rememberKrossCameraPositionState` | Composable | Creates and retains the camera state within a Compose environment.      |
+Zoom uses **Google Maps zoom levels on both platforms** (iOS converts them to MapKit camera distances), so the
+same values show the same area.
 
 ---
 
-## 🧭 KrossCameraPositionState
+## 🧭 rememberKrossCameraPositionState(...)
 
-**Definition**:  
-An expect class that defines the current camera state and provides utilities to animate camera movements on a map.
-
-### Properties
-
-| Property        | Type     | Description                                                                    |
-|-----------------|----------|--------------------------------------------------------------------------------|
-| `tilt`          | `Float`  | The tilt angle of the camera (0 = top-down, higher = angled view).             |
-| `cameraFollow`  | `Boolean`| If true, the camera automatically follows the target (e.g., user or marker).   |
-
----
-
-### 🌀 animateCamera(...)
-
-Animates the map camera to a new position with optional controls.
-
-| Parameter        | Type      | Default   | Description                                                             |
-|------------------|-----------|-----------|-------------------------------------------------------------------------|
-| `latitude`       | `Double?` | `null`    | Target latitude. If null, latitude remains unchanged.                   |
-| `longitude`      | `Double?` | `null`    | Target longitude. If null, longitude remains unchanged.                 |
-| `bearing`        | `Float?`  | `null`    | New direction the camera should face.                                   |
-| `tilt`           | `Float?`  | `null`    | Desired tilt of the camera.                                             |
-| `zoom`           | `Float?`  | `null`    | Desired zoom level.                                                     |
-| `durationMillis` | `Int`     | `1000`    | Duration of the animation in milliseconds.                              |
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `latitude` | `Double` | — | Initial center latitude. |
+| `longitude` | `Double` | — | Initial center longitude. |
+| `zoom` | `Float` | `0f` | Initial zoom level. |
+| `tilt` | `Float` | `0f` | Initial tilt in degrees. |
+| `bearing` | `Float` | `0f` | Initial bearing in degrees. |
+| `cameraFollow` | `Boolean` | `true` | Whether the camera follows the location. |
 
 ---
 
-## 🧠 rememberKrossCameraPositionState
+## 🔹 Properties
 
-Creates and retains a `KrossCameraPositionState` tied to the Compose lifecycle.
+| Property | Type | Description |
+|---|---|---|
+| `position` | `KrossCameraPosition` | Live camera position (Compose state). See [[KrossCameraPosition]]. |
+| `isMoving` | `Boolean` | Whether the camera is moving, by animation or gesture (Compose state). |
+| `tilt` | `Float` | Requested tilt; changing it animates the camera. Used by the 2D/3D control. |
+| `cameraFollow` | `Boolean` | Follow `KrossLocationState.currentLocation` (position and heading). Dragging the map turns it off. |
 
-### Parameters
+---
 
-| Parameter        | Type     | Default | Description                                                          |
-|------------------|----------|---------|----------------------------------------------------------------------|
-| `latitude`       | `Double` | —       | Initial latitude of the camera.                                      |
-| `longitude`      | `Double` | —       | Initial longitude of the camera.                                     |
-| `zoom`           | `Float`  | `0f`    | Initial zoom level.                                                  |
-| `tilt`           | `Float`  | `0f`    | Initial camera tilt in degrees.                                      |
-| `bearing`        | `Float`  | `0f`    | Initial direction the camera should face.                            |
-| `cameraFollow`   | `Boolean`| `true`  | Whether the camera should follow movement automatically.             |
+## 🌀 animateCamera(...)
+
+`suspend` — returns when the animation finishes.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `latitude` | `Double?` | `null` | Target latitude; null keeps the current one. |
+| `longitude` | `Double?` | `null` | Target longitude. |
+| `bearing` | `Float?` | `null` | Direction the camera faces. |
+| `tilt` | `Float?` | `null` | Camera tilt. |
+| `zoom` | `Float?` | `null` | Zoom level. |
+| `durationMillis` | `Int` | `1000` | Animation length; `0` or less moves without animation. |
+
+## ⚡ moveCamera(...)
+
+Same parameters as `animateCamera` without `durationMillis`; moves at once.
+
+## 🔲 animateToBounds(...)
+
+`suspend` — fits all points on screen, north up and flat. Turns `cameraFollow` off.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `points` | `List<KrossCoordinate>` | — | Points to show. Empty does nothing. |
+| `paddingDp` | `Float` | `48f` | Space around the points. |
+| `durationMillis` | `Int` | `1000` | Animation length. |
 
 ---
 
 ## ✅ Usage Example
 
 ```kotlin
-val cameraState = rememberKrossCameraPositionState(
-    latitude = 37.7749,
-    longitude = -122.4194,
-    zoom = 10f,
-    tilt = 30f,
-    bearing = 45f
-)
+val camera = rememberKrossCameraPositionState(latitude = 32.6037, longitude = 70.9217, zoom = 16f)
+val scope = rememberCoroutineScope()
 
-LaunchedEffect(Unit) {
-    cameraState.animateCamera(
-        latitude = 34.0522,
-        longitude = -118.2437,
-        zoom = 12f,
-        durationMillis = 1500
-    )
-}
+Button(onClick = { scope.launch { camera.animateToBounds(route) } }) { Text("Show route") }
+Text("Zoom ${camera.position.zoom}${if (camera.isMoving) " (moving)" else ""}")
 ```

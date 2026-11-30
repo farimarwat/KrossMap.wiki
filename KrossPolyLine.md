@@ -1,44 +1,15 @@
-# 📏 `KrossPolyLine` Data Class Documentation
+# 📏 `KrossPolyLine` (1.x model)
 
-Represents a polyline to be drawn on the map, made of connected coordinate points with customizable appearance.
+Used with the deprecated [[KrossMapState]]. In 2.0, use `Polyline(...)` inside `KrossMap { }` — see [[Map Content]].
 
----
-
-## 🔹 Overview
-
-| Element         | Type       | Description                                                   |
-|-----------------|------------|---------------------------------------------------------------|
-| `KrossPolyLine` | Data Class | Defines a path made of multiple points with visual styling.   |
-
----
-
-## 📦 KrossPolyLine
-
-**Definition**:  
-A polyline is a sequence of lines (edges) connecting multiple geographic coordinates, used for routes, boundaries, or shapes.
-
-### Properties
-
-| Property  | Type                  | Default | Description                                                       |
-|-----------|-----------------------|---------|-------------------------------------------------------------------|
-| `points`  | `List<KrossCoordinate>` | —     | The ordered list of coordinates forming the path of the polyline. |
-| `title`   | `String`              | `""`    | Optional label for the polyline.                                  |
-| `color`   | `Color`               | —       | The color used to draw the polyline.                              |
-| `width`   | `Float`               | —       | The thickness of the polyline in pixels.                          |
-
----
-
-## ✅ Usage Example
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `points` | `List<KrossCoordinate>` | — | The path. |
+| `title` | `String` | `""` | Optional name. |
+| `color` | `Color` | — | Line color. |
+| `width` | `Float` | — | Thickness in **dp** (since 2.0; 1.3 used Android pixels). |
+| `id` | `String` | `title`, or a random id if the title is empty | Adding a polyline with an existing id replaces it. |
 
 ```kotlin
-val polyline = KrossPolyLine(
-    points = listOf(
-        KrossCoordinate(35.0, 72.0),
-        KrossCoordinate(35.1, 72.1),
-        KrossCoordinate(35.2, 72.2)
-    ),
-    title = "Route Path",
-    color = Color.Red,
-    width = 5f
-)
+mapState.addPolyLine(KrossPolyLine(points = route, title = "Route", color = Color.Blue, width = 8f))
 ```

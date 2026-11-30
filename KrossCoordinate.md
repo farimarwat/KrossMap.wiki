@@ -1,38 +1,20 @@
-# 📍 `KrossCoordinate` Data Class Documentation
+# 📍 `KrossCoordinate`
 
-A simple data class representing a geographical coordinate with an optional bearing.
+A geographical point with an optional bearing.
 
----
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `latitude` | `Double` | — | Latitude in degrees. |
+| `longitude` | `Double` | — | Longitude in degrees. |
+| `bearing` | `Float` | `0f` | Direction in degrees clockwise from north. `KrossLocationState.currentLocation` sets it to the direction of travel. |
 
-## 🔹 Overview
-
-| Element           | Type       | Description                                            |
-|-------------------|------------|--------------------------------------------------------|
-| `KrossCoordinate` | Data Class | Represents latitude, longitude, and optional bearing. |
-
----
-
-## 📦 KrossCoordinate
-
-**Definition**:  
-Encapsulates a point on the Earth's surface with optional direction facing.
-
-### Properties
-
-| Property   | Type      | Default | Description                                              |
-|------------|-----------|---------|----------------------------------------------------------|
-| `latitude` | `Double`  | —       | Latitude value in degrees.                              |
-| `longitude`| `Double`  | —       | Longitude value in degrees.                             |
-| `bearing`  | `Float`   | `0f`    | Optional direction (in degrees) the object is facing.   |
-
----
-
-## ✅ Usage Example
+All properties are `val`; use `copy()` to change one.
 
 ```kotlin
-val location = KrossCoordinate(
-    latitude = 34.0522,
-    longitude = -118.2437,
-    bearing = 90f
-)
+val shop = KrossCoordinate(latitude = 32.6037, longitude = 70.9217)
+val heading = location.currentLocation?.bearing ?: 0f
 ```
+
+### Utility
+
+`calculateBearing(start, end): Float` — the bearing from one coordinate to another, 0–360°.

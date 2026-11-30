@@ -1,45 +1,41 @@
-# 🗺️ `KrossMapProperties` Data Class Documentation
+# ⚙️ `KrossMapProperties`
 
-Defines display and interaction settings for a map view across platforms.
+Display and gesture settings. Every field has a default; changes apply immediately.
 
----
-
-## 🔹 Overview
-
-| Element               | Type       | Description                                             |
-|------------------------|------------|---------------------------------------------------------|
-| `KrossMapProperties`   | Data Class | Represents visual and gesture-based settings for a map. |
-
----
-
-## 📦 KrossMapProperties
-
-**Definition**:  
-Encapsulates map UI options like traffic overlays, compass visibility, gesture handling, and more.
-
-### Properties
-
-| Property                | Type      | Default | Description                                                                 |
-|-------------------------|-----------|---------|-----------------------------------------------------------------------------|
-| `showTraffic`           | `Boolean` | `true`  | Shows live traffic data on the map.                                         |
-| `showCompass`           | `Boolean` | `true`  | Displays a compass on the map UI.                                           |
-| `showBuildings`         | `Boolean` | `true`  | Renders 3D buildings where available.                                       |
-| `showPointOfInterest`   | `Boolean` | `true`  | Displays POIs on the map (**iOS only**).                                    |
-| `enableRotationGesture`| `Boolean` | `true`  | Enables rotation gestures for map interaction.                              |
-| `enableTiltGesture`     | `Boolean` | `true`  | Allows tilting the map with gestures.                                       |
-| `enableScrollGesture`   | `Boolean` | `true`  | Enables scrolling/panning with touch gestures.                              |
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `showTraffic` | `Boolean` | `false` | Live traffic. |
+| `showCompass` | `Boolean` | `true` | Compass when the map is rotated. |
+| `showBuildings` | `Boolean` | `true` | 3D buildings where available. |
+| `showPointOfInterest` | `Boolean` | `true` | Shops, schools, etc. (both platforms). |
+| `enableRotationGesture` | `Boolean` | `true` | Rotate with two fingers. |
+| `enableTiltGesture` | `Boolean` | `true` | Tilt with two fingers. |
+| `enableScrollGesture` | `Boolean` | `true` | Pan. |
+| `mapType` | `KrossMapType` | `Normal` | Normal, Satellite, Hybrid, Terrain (Android only). See [[Enums]]. |
+| `minZoom` | `Float?` | `null` | Lowest zoom the user can reach. |
+| `maxZoom` | `Float?` | `null` | Highest zoom the user can reach. |
+| `showMyLocation` | `Boolean` | `false` | The platform's location dot (needs permission). |
+| `colorScheme` | `KrossMapColorScheme` | `System` | Light, Dark, or follow the system. See [[Enums]]. |
+| `androidMapStyleJson` | `String?` | `null` | A Google Maps style JSON (Android). Replaces the built-in dark and POI styles. |
+| `iosPointOfInterestCategories` | `Set<String>?` | `null` | iOS only: show only these MapKit categories, e.g. `"MKPOICategoryRestaurant"`. |
 
 ---
 
 ## ✅ Usage Example
 
 ```kotlin
-val mapProperties = KrossMapProperties(
-    showTraffic = true,
-    showCompass = true,
-    showBuildings = true,
-    showPointOfInterest = true, // iOS only
-    enableRotationGesture = true,
-    enableTiltGesture = true,
-    enableScrollGesture = true
+KrossMap(
+    cameraPositionState = camera,
+    properties = KrossMapProperties(
+        mapType = KrossMapType.Hybrid,
+        colorScheme = KrossMapColorScheme.Dark,
+        showTraffic = true,
+        minZoom = 5f,
+        maxZoom = 19f,
+        showMyLocation = true,
+        iosPointOfInterestCategories = setOf("MKPOICategoryRestaurant", "MKPOICategoryCafe"),
+    ),
 )
+```
+
+`KrossMapPropertiesDefaults.defaults()` is the same as `KrossMapProperties()`.

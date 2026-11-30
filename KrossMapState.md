@@ -1,122 +1,28 @@
-# 🗺️ `KrossMapState` Component Documentation
+# 🗺️ `KrossMapState` (deprecated)
 
-A cross-platform map state manager for Kotlin Multiplatform apps, providing location control, markers, and polyline support.
+> ⚠️ **Deprecated in 2.0.** Declare markers and shapes inside `KrossMap { }` ([[Map Content]]) and use
+> [[KrossLocationState]] for location. See [[Migration from 1.x]]. `KrossMapState` keeps working as a wrapper.
 
----
+The 1.x state holder: a list of markers and polylines plus the device location. Create it with
+`rememberKrossMapState()` and pass it to `KrossMap(mapState = …)`.
 
-## 🔹 Overview
+## 🔹 Properties
 
-| Element              | Type         | Description                                                             |
-|----------------------|--------------|-------------------------------------------------------------------------|
-| `KrossMapState`      | Expect Class | Maintains interactive state of the map including location, markers, etc.|
-| `rememberKrossMapState` | Composable | Provides a persistent instance of `KrossMapState` in a Compose scope.   |
+| Property | Type | Description |
+|---|---|---|
+| `locationState` | `KrossLocationState` | The location this state wraps; pass it to the 2.0 API while migrating. |
+| `currentLocation` | `KrossCoordinate?` | Current location (read-only). |
+| `locationError` | `KrossLocationError?` | Last location problem. |
+| `isLocationUpdating` | `Boolean` | Continuous updates are on. |
+| `onUpdateLocation` | `(KrossCoordinate) -> Unit` | Called on every location update. |
 
----
+## 🔧 Functions
 
-## 🧭 KrossMapState
-
-**Definition**:  
-An expect class that encapsulates the state and behavior of a map, such as handling markers, polylines, and user location.
-
-### Properties
-
-| Property                  | Type                       | Visibility | Description                                                                 |
-|---------------------------|----------------------------|------------|-----------------------------------------------------------------------------|
-| `currentLocation`         | `KrossCoordinate?`         | Public     | The current location of the user/device, if available.                      |
-| `markers`                 | `SnapshotStateList<KrossMarker>` | Internal | List of markers currently displayed on the map.                            |
-| `polylines`               | `SnapshotStateList<KrossPolyLine>` | Internal | List of polylines currently drawn on the map.                              |
-| `currentLocationRequested`| `Boolean`                  | Internal   | Whether a one-time location request was initiated.                          |
-| `previousCoordinates`     | `KrossCoordinate?`         | Internal   | The previously known location before the current update.                    |
-| `onUpdateLocation`        | `(KrossCoordinate) -> Unit`| Public     | Callback triggered on location updates.                                     |
-
----
-
-### 🧩 Marker & Polyline Control
-
-#### ➕ addOrUpdateMarker(...)
-
-Adds a new marker or updates an existing one.
-
-| Parameter | Type          | Description                     |
-|-----------|---------------|---------------------------------|
-| `marker`  | `KrossMarker` | The marker to add or update.   |
-
-#### ❌ removeMarker(...)
-
-Removes a marker from the map.
-
-| Parameter | Type          | Description                   |
-|-----------|---------------|-------------------------------|
-| `marker`  | `KrossMarker` | The marker to remove.        |
-
-#### ➕ addPolyLine(...)
-
-Adds a new polyline to the map.
-
-| Parameter  | Type             | Description                  |
-|------------|------------------|------------------------------|
-| `polyLine` | `KrossPolyLine`  | The polyline to add.         |
-
-#### ❌ removePolyLine(...)
-
-Removes a polyline from the map.
-
-| Parameter  | Type             | Description                    |
-|------------|------------------|--------------------------------|
-| `polyline` | `KrossPolyLine`  | The polyline to remove.        |
-
----
-
-### 📍 Location Control
-
-#### 📦 requestCurrentLocation()
-
-Requests the user's current location once. Automatically starts and stops updates.
-
-#### ▶️ startLocationUpdate()
-
-Begins continuous location updates.
-
-#### ⏹️ stopLocationUpdate()
-
-Stops ongoing location updates.
-
----
-
-## 🧠 rememberKrossMapState
-
-Creates and retains a `KrossMapState` instance across recompositions.
-
-### Parameters
-
-_None_
-
-### Returns
-
-| Type           | Description                                                       |
-|----------------|-------------------------------------------------------------------|
-| `KrossMapState`| A retained state holder for managing map UI, markers, and location.|
-
----
-
-## ✅ Usage Example
-
-```kotlin
-val mapState = rememberKrossMapState()
-
-LaunchedEffect(Unit) {
-    mapState.onUpdateLocation = { location ->
-        println("User moved to: $location")
-    }
-
-    mapState.requestCurrentLocation()
-    
-    mapState.addOrUpdateMarker(
-        marker = KrossMarker(
-            id = "home",
-            coordinate = KrossCoordinate(35.0, 72.0),
-            title = "My Location"
-        )
-    )
-}
-```
+| Function | Description |
+|---|---|
+| `addOrUpdateMarker(marker)` | Adds a marker, or updates (and animates) the one with the same `id`. |
+| `removeMarker(marker)` | Removes the marker with the same `id`. |
+| `addPolyLine(polyline)` | Adds a polyline; one with the same `id` is replaced. |
+| `removePolyLine(polyline)` | Removes the polyline with the same `id`. |
+| `requestCurrentLocation()` | One fresh fix. |
+| `startLocationUpdate()` / `stopLocationUpdate()` | Continuous updates. |
